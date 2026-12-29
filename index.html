@@ -188,7 +188,9 @@ const I18N = {
                       }
                 ]
           },
-          "diabetes": {
+          "iron": {"title": "আয়রন স্টাডিজ", "icon": "🩸", "fields": [{"id": "fe", "label": "সিরাম আয়রন (Serum Iron)", "unit": "µg/dL", "ph": "৯০"}, {"id": "tibc", "label": "TIBC", "unit": "µg/dL", "ph": "৩০০"}]},
+      "iron": {"title": "Iron Studies", "icon": "🩸", "fields": [{"id": "fe", "label": "Serum Iron", "unit": "µg/dL", "ph": "90"}, {"id": "tibc", "label": "TIBC", "unit": "µg/dL", "ph": "300"}]},
+      "diabetes": {
                 "title": "ডায়াবেটিস",
                 "icon": "🩸",
                 "fields": [
@@ -604,7 +606,7 @@ function calcLipid() {
 
 // ===== Categories =====
 let category = 'lipid';
-const CAT_ORDER = ['lipid','lft','diabetes','renal','other'];
+const CAT_ORDER = ['lipid','lft','iron','diabetes','renal','other'];
 function curCat() { return t().cats[category]; }
 function renderMenus() {
   const d = t();
@@ -635,6 +637,24 @@ function calcLFT() {
   }
   return items.length?{items,warns}:null;
 }
+
+function calcIron() {
+  const bn=lang==='bn'; let items=[], warns=[];
+  const fe=getNum('fe'), tibc=getNum('tibc');
+  if (ok(fe)) items.push({l:bn?'সিরাম আয়রন':'Serum Iron', v:fe+' µg/dL', st:lvl(fe,[[65,bn?'কম':'Low',Y],[175,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'বেশি':'High',O]])});
+  if (ok(tibc)) items.push({l:'TIBC', v:tibc+' µg/dL', st:lvl(tibc,[[250,bn?'কম':'Low',Y],[450,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'বেশি':'High',O]])});
+  if (ok(fe)&&ok(tibc)) {
+    if (tibc<=0) warns.push(bn?'TIBC শূন্যের বেশি হতে হবে।':'TIBC must be greater than zero.');
+    else if (fe>tibc) warns.push(bn?'সিরাম আয়রন TIBC-এর চেয়ে বেশি — ইনপুট যাচাই করুন।':'Serum iron exceeds TIBC — please check the inputs.');
+    else {
+      const ts=fe/tibc*100;
+      items.unshift({l:bn?'ট্রান্সফেরিন স্যাচুরেশন (TSAT)':'Transferrin Saturation (TSAT)', v:ts.toFixed(1)+'%', f:'(Serum Iron ÷ TIBC) × 100', st:lvl(ts,[[20,bn?'কম':'Low',R],[50,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'বেশি':'High',O]])});
+      items.push({l:'UIBC', v:(tibc-fe).toFixed(1)+' µg/dL', f:'TIBC − Serum Iron'});
+    }
+  }
+  return items.length?{items,warns}:null;
+}
+
 function calcDiabetes() {
   const bn=lang==='bn'; let items=[], warns=[];
   const a1c=getNum('hba1c'), fpg=getNum('fpg'), ins=getNum('insulin');
@@ -675,7 +695,7 @@ function calcOther() {
   }
   return items.length?{items,warns}:null;
 }
-const CALCS={lipid:calcLipid,lft:calcLFT,diabetes:calcDiabetes,renal:calcRenal,other:calcOther};
+const CALCS={lipid:calcLipid,lft:calcLFT,iron:calcIron,diabetes:calcDiabetes,renal:calcRenal,other:calcOther};
 
 const boxCalc = document.getElementById('fieldsCalc');
 const outCalc = document.getElementById('resultCalc');

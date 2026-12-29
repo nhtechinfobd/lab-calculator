@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ল্যাব টেস্ট ক্যালকুলেটর</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body{background:#f3f4f6;font-family:'Noto Sans Bengali',sans-serif;}
+  .sidebar{transition:transform .3s ease-in-out;}
+  .overlay{transition:opacity .3s ease-in-out;}
+</style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 relative overflow-x-hidden">
+
+<div id="sidebarOverlay" onclick="toggleSidebar()" class="overlay fixed inset-0 bg-black bg-opacity-50 z-40 hidden opacity-0"></div>
+
+<!-- Sidebar -->
+<div id="sidebar" class="sidebar fixed top-0 left-0 h-full w-72 bg-white shadow-2xl z-50 transform -translate-x-full flex flex-col">
+  <div class="p-5 bg-green-700 text-white relative">
+    <button onclick="toggleSidebar()" class="absolute top-4 right-4 text-2xl font-bold hover:text-gray-200">&times;</button>
+    <h2 id="sbTitle" class="text-xl font-bold mb-3 flex items-center gap-2">🧪 ল্যাব অ্যাসিস্ট্যান্ট</h2>
+    <div class="flex items-start gap-2">
+      <span class="text-2xl">👨‍💻</span>
+      <div>
+        <p class="text-sm text-green-100 font-bold text-base">MT Nazmul Hasan</p>
+        <p id="sbDept" class="text-xs text-green-200 mt-0.5">Radiology and Imaging</p>
+        <p class="text-xs text-green-200">Rangpur IHT</p>
+        <p id="sbSeason" class="text-xs text-green-200">Season 2019-2020</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-4 flex-1 overflow-y-auto">
+    <p id="sbMenuLabel" class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-2">প্রধান মেনু</p>
+    <ul class="space-y-1 mb-6">
+      <li>
+        <button onclick="toggleSidebar()" class="w-full flex items-center gap-3 text-left px-3 py-3 rounded-lg bg-green-50 text-green-700 font-medium transition-colors">
+          <span class="text-lg">🧮</span> <span id="sbCalcLabel">লিপিড প্রোফাইল ক্যালকুলেটর</span>
+        </button>
+      </li>
+    </ul>
+
+    <p id="sbOtherLabel" class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-2">অন্যান্য</p>
+    <ul class="space-y-1">
+      <li>
+        <a href="https://nhtechinfobd.blogspot.com/2026/10/blog-post_20.html" target="_blank" class="w-full flex items-center gap-3 text-left px-3 py-3 rounded-lg hover:bg-gray-100 text-gray-700 font-medium transition-colors">
+          <span class="text-lg">ℹ️</span> <span id="sbMoreLabel">বিস্তারিত জানতে</span>
+        </a>
+      </li>
+      <li>
+        <button onclick="showAbout()" class="w-full flex items-center gap-3 text-left px-3 py-3 rounded-lg hover:bg-gray-100 text-gray-700 font-medium transition-colors">
+          <span class="text-lg">📖</span> <span id="sbAboutLabel">About</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <div class="p-4 text-xs text-center text-gray-400 border-t">© 2026 — MT Nazmul Hasan</div>
+</div>
+
+<div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-5 sm:p-8 relative z-10">
+  <div class="flex items-start justify-between gap-3 mb-6">
+    <div class="flex items-center">
+      <button onclick="toggleSidebar()" class="p-2 mr-3 bg-green-100 rounded-lg hover:bg-green-200 transition-colors focus:outline-none" aria-label="Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div>
+        <h1 id="pageTitle" class="text-2xl sm:text-3xl font-bold text-green-700 leading-tight">লিপিড প্রোফাইল ক্যালকুলেটর</h1>
+        <p id="pageSubtitle" class="text-gray-500 text-xs sm:text-sm">লিপিড প্রোফাইলের গাণিতিক হিসাব</p>
+      </div>
+    </div>
+
+    <!-- Language toggle -->
+    <div class="flex items-center gap-1 bg-gray-100 rounded-lg p-1 shrink-0">
+      <button id="btnBn" onclick="setLang('bn')" class="px-3 py-1.5 text-sm font-semibold rounded-md text-gray-700 hover:bg-gray-200 transition-colors">বাংলা</button>
+      <button id="btnEn" onclick="setLang('en')" class="px-3 py-1.5 text-sm font-semibold rounded-md bg-green-600 text-white transition-colors">English</button>
+    </div>
+  </div>
+
+  <div id="calcSection" class="block">
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="titleCalc" class="text-lg sm:text-xl font-bold text-gray-800"></h2>
+      <button id="resetCalc" class="text-sm px-3 py-1.5 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors">রিসেট</button>
+    </div>
+    <div id="fieldsCalc" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+    <div id="resultCalc" class="hidden bg-green-50 p-4 rounded-xl border border-green-200 mt-5 space-y-3"></div>
+  </div>
+
+  <p id="disclaimer" class="mt-8 text-xs text-gray-500 text-center">⚠️ এটি শুধু গণনার সহায়ক টুল। রেফারেন্স রেঞ্জ ল্যাব ও রোগীভেদে ভিন্ন হতে পারে; রোগ নির্ণয় ও চিকিৎসার জন্য চিকিৎসকের পরামর্শ নিন।</p>
+</div>
+
+<script>
+// ===== Sidebar =====
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (sidebar.classList.contains('-translate-x-full')) {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('hidden');
+    setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+  } else {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('opacity-0');
+    setTimeout(() => overlay.classList.add('hidden'), 300);
+  }
+}
+
+// ===== i18n =====
+let lang = 'en';
+
+const I18N = {
+  bn: {
+    pageTitle: 'লিপিড প্রোফাইল ক্যালকুলেটর',
+    pageSubtitle: 'লিপিড প্রোফাইলের গাণিতিক হিসাব',
+    reset: 'রিসেট',
+    disclaimer: '⚠️ এটি শুধু গণনার সহায়ক টুল। রেফারেন্স রেঞ্জ ল্যাব ও রোগীভেদে ভিন্ন হতে পারে; রোগ নির্ণয় ও চিকিৎসার জন্য চিকিৎসকের পরামর্শ নিন।',
+    sbTitle: '🧪 ল্যাব অ্যাসিস্ট্যান্ট',
+    sbDept: 'Radiology and Imaging',
+    sbSeason: 'Season 2019-2020',
+    sbMenu: 'প্রধান মেনু',
+    sbOther: 'অন্যান্য',
+    sbCalc: 'লিপিড প্রোফাইল ক্যালকুলেটর',
+    sbMore: 'বিস্তারিত জানতে',
+    sbAbout: 'About',
+    aboutTitle: 'About (এবাউট)',
+    aboutAppNameLabel: 'অ্যাপের নাম:',
+    aboutAppName: 'ল্যাব অ্যাসিস্ট্যান্ট',
+    aboutVersionLabel: 'সংস্করণ:',
+    aboutVersion: '১.৫.০',
+    aboutDesignerLabel: 'ডিজাইনার ও ক্রিয়েটর:',
+    aboutDept: 'Radiology and Imaging',
+    aboutSeason: 'Season 2019-2020',
+    aboutOk: 'ঠিক আছে',
+    calcTitle: 'লিপিড প্রোফাইল ক্যালকুলেটর',
+    fields: [
+      { id: 'tc',  label: 'মোট কোলেস্টেরল (TC)', unit: 'mg/dL', ph: '২০৯' },
+      { id: 'hdl', label: 'এইচডিএল (HDL)',       unit: 'mg/dL', ph: '৫০' },
+      { id: 'tg',  label: 'ট্রাইগ্লিসারাইড (TG)',  unit: 'mg/dL', ph: '৯৭' }
+    ],
+    res: {
+      tc: 'মোট কোলেস্টেরল',
+      hdl: 'HDL',
+      tg: 'TG',
+      ldl: 'LDL কোলেস্টেরল',
+      vldl: 'VLDL',
+      nonhdl: 'Non-HDL',
+      desirable: 'কাম্য',
+      borderline: 'সীমারেখা',
+      high: 'উচ্চ',
+      low: 'কম',
+      acceptable: 'গ্রহণযোগ্য',
+      normal: 'স্বাভাবিক',
+      veryHigh: 'অতি উচ্চ',
+      warnHdl: 'HDL মোট কোলেস্টেরলের চেয়ে বেশি হতে পারে না।',
+      warnTg: 'TG ৪০০ বা বেশি হলে এই সূত্রে LDL নির্ভুল নয় (ডাইরেক্ট LDL করুন)।',
+      warnLdl: 'LDL ঋণাত্মক এসেছে — ইনপুট যাচাই করুন।'
+    }
+  },
+  en: {
+    pageTitle: 'Lipid Profile Calculator',
+    pageSubtitle: 'Lipid profile calculations',
+    reset: 'Reset',
+    disclaimer: '⚠️ This is a calculation aid only. Reference ranges may vary by lab and patient; consult a doctor for diagnosis and treatment.',
+    sbTitle: '🧪 Lab Assistant',
+    sbDept: 'Radiology and Imaging',
+    sbSeason: 'Season 2019-2020',
+    sbMenu: 'MAIN MENU',
+    sbOther: 'OTHERS',
+    sbCalc: 'Lipid Profile Calculator',
+    sbMore: 'Learn more',
+    sbAbout: 'About',
+    aboutTitle: 'About',
+    aboutAppNameLabel: 'App name:',
+    aboutAppName: 'Lab Assistant',
+    aboutVersionLabel: 'Version:',
+    aboutVersion: '1.5.0',
+    aboutDesignerLabel: 'Designer & Creator:',
+    aboutDept: 'Radiology and Imaging',
+    aboutSeason: 'Season 2019-2020',
+    aboutOk: 'OK',
+    calcTitle: 'Lipid Profile Calculator',
+    fields: [
+      { id: 'tc',  label: 'Total Cholesterol (TC)', unit: 'mg/dL', ph: '209' },
+      { id: 'hdl', label: 'HDL',                   unit: 'mg/dL', ph: '50' },
+      { id: 'tg',  label: 'Triglyceride (TG)',      unit: 'mg/dL', ph: '97' }
+    ],
+    res: {
+      tc: 'Total Cholesterol',
+      hdl: 'HDL',
+      tg: 'TG',
+      ldl: 'LDL Cholesterol',
+      vldl: 'VLDL',
+      nonhdl: 'Non-HDL',
+      desirable: 'Desirable',
+      borderline: 'Borderline',
+      high: 'High',
+      low: 'Low',
+      acceptable: 'Acceptable',
+      normal: 'Normal',
+      veryHigh: 'Very high',
+      warnHdl: 'HDL cannot be greater than Total Cholesterol.',
+      warnTg: 'When TG is 400 or higher, LDL by this formula is not reliable (use direct LDL).',
+      warnLdl: 'LDL came out negative — please check the inputs.'
+    }
+  }
+};
+
+function t() { return I18N[lang]; }
+
+function setLang(next) {
+  lang = next;
+  document.documentElement.lang = next === 'bn' ? 'bn' : 'en';
+
+  // Toggle button styles
+  const btnBn = document.getElementById('btnBn');
+  const btnEn = document.getElementById('btnEn');
+  if (lang === 'bn') {
+    btnBn.className = 'px-3 py-1.5 text-sm font-semibold rounded-md bg-green-600 text-white transition-colors';
+    btnEn.className = 'px-3 py-1.5 text-sm font-semibold rounded-md text-gray-700 hover:bg-gray-200 transition-colors';
+  } else {
+    btnEn.className = 'px-3 py-1.5 text-sm font-semibold rounded-md bg-green-600 text-white transition-colors';
+    btnBn.className = 'px-3 py-1.5 text-sm font-semibold rounded-md text-gray-700 hover:bg-gray-200 transition-colors';
+  }
+
+  applyStaticText();
+  buildCalc(true); // preserve values
+}
+
+function applyStaticText() {
+  const d = t();
+  document.title = d.pageTitle;
+  document.getElementById('pageTitle').textContent = d.pageTitle;
+  document.getElementById('pageSubtitle').textContent = d.pageSubtitle;
+  document.getElementById('resetCalc').textContent = d.reset;
+  document.getElementById('disclaimer').textContent = d.disclaimer;
+  document.getElementById('sbTitle').textContent = d.sbTitle;
+  document.getElementById('sbDept').textContent = d.sbDept;
+  document.getElementById('sbSeason').textContent = d.sbSeason;
+  document.getElementById('sbMenuLabel').textContent = d.sbMenu;
+  document.getElementById('sbOtherLabel').textContent = d.sbOther;
+  document.getElementById('sbCalcLabel').textContent = d.sbCalc;
+  document.getElementById('sbMoreLabel').textContent = d.sbMore;
+  document.getElementById('sbAboutLabel').textContent = d.sbAbout;
+  document.getElementById('titleCalc').textContent = d.calcTitle;
+}
+
+// ===== About modal =====
+function showAbout() {
+  // Close sidebar if open
+  const sidebar = document.getElementById('sidebar');
+  if (!sidebar.classList.contains('-translate-x-full')) toggleSidebar();
+
+  const d = t();
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;';
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+
+  const modal = document.createElement('div');
+  modal.style.cssText = "background:#fff;border-radius:16px;padding:24px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);font-family:'Noto Sans Bengali',sans-serif;";
+  modal.innerHTML = `
+    <div style="font-size:40px;margin-bottom:10px;">📖</div>
+    <h2 style="margin:0 0 10px 0;color:#15803d;font-size:22px;">${d.aboutTitle}</h2>
+    <div style="text-align:left;color:#4b5563;font-size:15px;line-height:1.6;background:#f9fafb;padding:15px;border-radius:8px;margin-bottom:20px;">
+      <p style="margin:0 0 8px 0;"><b>${d.aboutAppNameLabel}</b> ${d.aboutAppName}</p>
+      <p style="margin:0 0 8px 0;"><b>${d.aboutVersionLabel}</b> ${d.aboutVersion}</p>
+      <hr style="border:none;border-top:1px solid #e5e7eb;margin:10px 0;">
+      <p style="margin:0 0 8px 0;"><b>${d.aboutDesignerLabel}</b></p>
+      <p style="margin:0 0 4px 0;font-weight:bold;color:#15803d;">MT Nazmul Hasan</p>
+      <p style="margin:0 0 4px 0;font-size:14px;">${d.aboutDept}</p>
+      <p style="margin:0 0 4px 0;font-size:14px;">Rangpur IHT</p>
+      <p style="margin:0;font-size:14px;">${d.aboutSeason}</p>
+    </div>
+    <button id="aboutCloseBtn" style="width:100%;background:#15803d;color:#fff;padding:12px;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;">${d.aboutOk}</button>
+  `;
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+  modal.querySelector('#aboutCloseBtn').addEventListener('click', () => overlay.remove());
+}
+
+// ===== Calculator =====
+const BN = '০১২৩৪৫৬৭৮৯';
+const getNum = (id) => {
+  const el = document.getElementById(id);
+  if (!el) return NaN;
+  const s = (el.value || '').replace(/[০-৯]/g, d => BN.indexOf(d)).replace(/[,،٫]/g, '.').trim();
+  return s === '' ? NaN : parseFloat(s);
+};
+const ok = x => !isNaN(x);
+const G = 'bg-green-100 text-green-700', Y = 'bg-yellow-100 text-yellow-700', O = 'bg-orange-100 text-orange-700', R = 'bg-red-100 text-red-700';
+const lvl = (v, steps) => { for (const [lim, label, c] of steps) if (v < lim) return [label, c]; return [steps[steps.length-1][1], steps[steps.length-1][2]]; };
+
+function calcLipid() {
+  const d = t().res;
+  const tc = getNum('tc'), hdl = getNum('hdl'), tg = getNum('tg');
+  let items = [], warns = [];
+
+  if (ok(tc)) items.push({ l: d.tc, v: tc + ' mg/dL', st: lvl(tc, [[200, d.desirable, G], [240, d.borderline, Y], [1e9, d.high, R]]) });
+  if (ok(hdl)) items.push({ l: d.hdl, v: hdl + ' mg/dL', st: lvl(hdl, [[40, d.low, R], [1e9, d.acceptable, G]]) });
+  if (ok(tg)) items.push({ l: d.tg, v: tg + ' mg/dL', st: lvl(tg, [[150, d.normal, G], [200, d.borderline, Y], [500, d.high, O], [1e9, d.veryHigh, R]]) });
+
+  if (ok(tc) && ok(hdl) && ok(tg)) {
+    const vldl = tg / 5, ldl = tc - hdl - vldl, non = tc - hdl;
+    if (hdl > tc) warns.push(d.warnHdl);
+    if (tg >= 400) warns.push(d.warnTg);
+    if (ldl < 0) warns.push(d.warnLdl);
+
+    if (ldl >= 0) items.unshift({ l: d.ldl, v: ldl.toFixed(1) + ' mg/dL', f: 'TC − HDL − (TG ÷ 5)', st: lvl(ldl, [[100, d.desirable, G], [130, lang === 'bn' ? 'কাছাকাছি আদর্শ' : 'Near optimal', G], [160, d.borderline, Y], [190, d.high, O], [1e9, d.veryHigh, R]]) });
+    items.push({ l: d.vldl, v: vldl.toFixed(1) + ' mg/dL', f: 'TG ÷ 5', st: lvl(vldl, [[31, d.normal, G], [1e9, d.high, R]]) });
+    items.push({ l: d.nonhdl, v: non.toFixed(1) + ' mg/dL', f: 'TC − HDL', st: lvl(non, [[130, d.desirable, G], [160, lang === 'bn' ? 'কাছাকাছি আদর্শ' : 'Near optimal', Y], [190, d.borderline, O], [1e9, d.high, R]]) });
+  }
+
+  return items.length ? { items, warns } : null;
+}
+
+const boxCalc = document.getElementById('fieldsCalc');
+const outCalc = document.getElementById('resultCalc');
+
+function buildCalc(preserveValues = false) {
+  const d = t();
+  const prev = {};
+  if (preserveValues) {
+    d.fields.forEach(f => { const el = document.getElementById(f.id); if (el) prev[f.id] = el.value; });
+  }
+
+  boxCalc.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+  boxCalc.innerHTML = d.fields.map(f => `
+    <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1">${f.label} <span class="text-xs text-green-600">(${f.unit})</span></label>
+      <input type="text" inputmode="decimal" id="${f.id}" placeholder="${lang === 'bn' ? 'যেমন: ' : 'e.g. '}${f.ph}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-200">
+    </div>
+  `).join('');
+
+  // restore values
+  if (preserveValues) {
+    Object.keys(prev).forEach(id => { const el = document.getElementById(id); if (el) el.value = prev[id]; });
+  }
+
+  boxCalc.querySelectorAll('input').forEach(i => i.addEventListener('input', renderCalc));
+  renderCalc();
+}
+
+function renderCalc() {
+  const r = calcLipid();
+  if (!r) { outCalc.classList.add('hidden'); outCalc.innerHTML = ''; return; }
+  const badge = st => st ? `<span class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full ${st[1]}">${st[0]}</span>` : '';
+
+  let h = r.items.map((it, i) => i === 0
+    ? `<div class="border-b border-green-200 pb-3"><p class="text-lg font-bold text-gray-800">${it.l}: <span class="text-green-700">${it.v}</span>${badge(it.st)}</p>${it.f ? `<p class="text-xs text-gray-500">${it.f}</p>` : ''}</div>`
+    : `<div><p class="text-sm text-gray-700">${it.l}: <span class="font-semibold text-green-700">${it.v}</span>${badge(it.st)}</p>${it.f ? `<p class="text-xs text-gray-400">${it.f}</p>` : ''}</div>`
+  ).join('');
+
+  h += r.warns.map(w => `<p class="text-red-600 text-sm font-medium">⚠️ ${w}</p>`).join('');
+  outCalc.innerHTML = h;
+  outCalc.classList.remove('hidden');
+}
+
+document.getElementById('resetCalc').addEventListener('click', () => buildCalc(false));
+
+// Init
+applyStaticText();
+buildCalc(false);
+</script>
+</body>
+</html>

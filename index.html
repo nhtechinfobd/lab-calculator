@@ -58,7 +58,7 @@
 </div>
 
 <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-5 sm:p-8 relative z-10">
-  <div class="flex items-start justify-between gap-3 mb-6">
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
     <div class="flex items-center">
       <button onclick="toggleSidebar()" class="p-2 mr-3 bg-green-100 rounded-lg hover:bg-green-200 transition-colors focus:outline-none" aria-label="Menu">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -189,10 +189,9 @@ const I18N = {
                 ]
           },
           "iron": {"title": "আয়রন স্টাডিজ", "icon": "🩸", "fields": [{"id": "fe", "label": "সিরাম আয়রন (Serum Iron)", "unit": "µg/dL", "ph": "৯০"}, {"id": "tibc", "label": "TIBC", "unit": "µg/dL", "ph": "৩০০"}]},
-      "iron": {"title": "Iron Studies", "icon": "🩸", "fields": [{"id": "fe", "label": "Serum Iron", "unit": "µg/dL", "ph": "90"}, {"id": "tibc", "label": "TIBC", "unit": "µg/dL", "ph": "300"}]},
       "diabetes": {
                 "title": "ডায়াবেটিস",
-                "icon": "🩸",
+                "icon": "🍬",
                 "fields": [
                       {
                             "id": "hba1c",
@@ -381,9 +380,10 @@ const I18N = {
                       }
                 ]
           },
+          "iron": {"title": "Iron Studies", "icon": "🩸", "fields": [{"id": "fe", "label": "Serum Iron", "unit": "µg/dL", "ph": "90"}, {"id": "tibc", "label": "TIBC", "unit": "µg/dL", "ph": "300"}]},
           "diabetes": {
                 "title": "Diabetes",
-                "icon": "🩸",
+                "icon": "🍬",
                 "fields": [
                       {
                             "id": "hba1c",

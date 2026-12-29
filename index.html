@@ -37,18 +37,12 @@
 
   <div class="p-4 flex-1 overflow-y-auto">
     <p id="sbMenuLabel" class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-2">প্রধান মেনু</p>
-    <ul class="space-y-1 mb-6">
-      <li>
-        <button onclick="toggleSidebar()" class="w-full flex items-center gap-3 text-left px-3 py-3 rounded-lg bg-green-50 text-green-700 font-medium transition-colors">
-          <span class="text-lg">🧮</span> <span id="sbCalcLabel">লিপিড প্রোফাইল ক্যালকুলেটর</span>
-        </button>
-      </li>
-    </ul>
+    <ul id="sbMenu" class="space-y-1 mb-6"></ul>
 
     <p id="sbOtherLabel" class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-2">অন্যান্য</p>
     <ul class="space-y-1">
       <li>
-        <a href="https://nhtechinfobd.blogspot.com/2026/10/blog-post_20.html" target="_blank" class="w-full flex items-center gap-3 text-left px-3 py-3 rounded-lg hover:bg-gray-100 text-gray-700 font-medium transition-colors">
+        <a href="https://nhtechinfo.blogspot.com/2026/12/blog-post.html" target="_blank" class="w-full flex items-center gap-3 text-left px-3 py-3 rounded-lg hover:bg-gray-100 text-gray-700 font-medium transition-colors">
           <span class="text-lg">ℹ️</span> <span id="sbMoreLabel">বিস্তারিত জানতে</span>
         </a>
       </li>
@@ -84,6 +78,7 @@
     </div>
   </div>
 
+  <div id="catTabs" class="flex flex-wrap gap-2 mb-5"></div>
   <div id="calcSection" class="block">
     <div class="flex items-center justify-between mb-3">
       <h2 id="titleCalc" class="text-lg sm:text-xl font-bold text-gray-800"></h2>
@@ -117,8 +112,8 @@ let lang = 'en';
 
 const I18N = {
   bn: {
-    pageTitle: 'লিপিড প্রোফাইল ক্যালকুলেটর',
-    pageSubtitle: 'লিপিড প্রোফাইলের গাণিতিক হিসাব',
+    pageTitle: 'ল্যাব টেস্ট ক্যালকুলেটর',
+    pageSubtitle: 'বিভিন্ন ক্লিনিক্যাল টেস্টের গাণিতিক হিসাব',
     reset: 'রিসেট',
     disclaimer: '⚠️ এটি শুধু গণনার সহায়ক টুল। রেফারেন্স রেঞ্জ ল্যাব ও রোগীভেদে ভিন্ন হতে পারে; রোগ নির্ণয় ও চিকিৎসার জন্য চিকিৎসকের পরামর্শ নিন।',
     sbTitle: '🧪 ল্যাব অ্যাসিস্ট্যান্ট',
@@ -126,24 +121,168 @@ const I18N = {
     sbSeason: 'Season 2019-2020',
     sbMenu: 'প্রধান মেনু',
     sbOther: 'অন্যান্য',
-    sbCalc: 'লিপিড প্রোফাইল ক্যালকুলেটর',
+    sbCalc: 'ল্যাব টেস্ট ক্যালকুলেটর',
     sbMore: 'বিস্তারিত জানতে',
     sbAbout: 'About',
     aboutTitle: 'About (এবাউট)',
     aboutAppNameLabel: 'অ্যাপের নাম:',
     aboutAppName: 'ল্যাব অ্যাসিস্ট্যান্ট',
     aboutVersionLabel: 'সংস্করণ:',
-    aboutVersion: '১.৫.০',
+    aboutVersion: '১.৬.০',
     aboutDesignerLabel: 'ডিজাইনার ও ক্রিয়েটর:',
     aboutDept: 'Radiology and Imaging',
     aboutSeason: 'Season 2019-2020',
     aboutOk: 'ঠিক আছে',
-    calcTitle: 'লিপিড প্রোফাইল ক্যালকুলেটর',
-    fields: [
-      { id: 'tc',  label: 'মোট কোলেস্টেরল (TC)', unit: 'mg/dL', ph: '২০৯' },
-      { id: 'hdl', label: 'এইচডিএল (HDL)',       unit: 'mg/dL', ph: '৫০' },
-      { id: 'tg',  label: 'ট্রাইগ্লিসারাইড (TG)',  unit: 'mg/dL', ph: '৯৭' }
-    ],
+    cats: {
+          "lipid": {
+                "title": "লিপিড প্রোফাইল",
+                "icon": "🧮",
+                "fields": [
+                      {
+                            "id": "tc",
+                            "label": "মোট কোলেস্টেরল (TC)",
+                            "unit": "mg/dL",
+                            "ph": "২০৯"
+                      },
+                      {
+                            "id": "hdl",
+                            "label": "এইচডিএল (HDL)",
+                            "unit": "mg/dL",
+                            "ph": "৫০"
+                      },
+                      {
+                            "id": "tg",
+                            "label": "ট্রাইগ্লিসারাইড (TG)",
+                            "unit": "mg/dL",
+                            "ph": "৯৭"
+                      }
+                ]
+          },
+          "lft": {
+                "title": "লিভার ফাংশন (LFT)",
+                "icon": "🫀",
+                "fields": [
+                      {
+                            "id": "tp",
+                            "label": "মোট প্রোটিন (Total Protein)",
+                            "unit": "g/dL",
+                            "ph": "৭.০"
+                      },
+                      {
+                            "id": "alb",
+                            "label": "অ্যালবুমিন (Albumin)",
+                            "unit": "g/dL",
+                            "ph": "৪.২"
+                      },
+                      {
+                            "id": "tbili",
+                            "label": "মোট বিলিরুবিন (Total Bilirubin)",
+                            "unit": "mg/dL",
+                            "ph": "০.৮"
+                      },
+                      {
+                            "id": "dbili",
+                            "label": "ডাইরেক্ট বিলিরুবিন (Direct)",
+                            "unit": "mg/dL",
+                            "ph": "০.২"
+                      }
+                ]
+          },
+          "diabetes": {
+                "title": "ডায়াবেটিস",
+                "icon": "🩸",
+                "fields": [
+                      {
+                            "id": "hba1c",
+                            "label": "HbA1c",
+                            "unit": "%",
+                            "ph": "৬.৫"
+                      },
+                      {
+                            "id": "fpg",
+                            "label": "ফাস্টিং গ্লুকোজ (Fasting Glucose)",
+                            "unit": "mg/dL",
+                            "ph": "১০০"
+                      },
+                      {
+                            "id": "insulin",
+                            "label": "ফাস্টিং ইনসুলিন (Fasting Insulin)",
+                            "unit": "µIU/mL",
+                            "ph": "১০"
+                      }
+                ]
+          },
+          "renal": {
+                "title": "রেনাল ফাংশন (eGFR)",
+                "icon": "🫘",
+                "fields": [
+                      {
+                            "id": "creat",
+                            "label": "ক্রিয়েটিনিন (Creatinine)",
+                            "unit": "mg/dL",
+                            "ph": "১.০"
+                      },
+                      {
+                            "id": "age",
+                            "label": "বয়স (Age)",
+                            "unit": "বছর",
+                            "ph": "৪০"
+                      },
+                      {
+                            "id": "sex",
+                            "label": "লিঙ্গ (Sex)",
+                            "unit": "",
+                            "type": "select",
+                            "options": [
+                                  [
+                                        "male",
+                                        "পুরুষ"
+                                  ],
+                                  [
+                                        "female",
+                                        "মহিলা"
+                                  ]
+                            ]
+                      }
+                ]
+          },
+          "other": {
+                "title": "অন্যান্য",
+                "icon": "🧪",
+                "fields": [
+                      {
+                            "id": "na",
+                            "label": "সোডিয়াম (Na+)",
+                            "unit": "mmol/L",
+                            "ph": "১৪০"
+                      },
+                      {
+                            "id": "cl",
+                            "label": "ক্লোরাইড (Cl-)",
+                            "unit": "mmol/L",
+                            "ph": "১০২"
+                      },
+                      {
+                            "id": "hco3",
+                            "label": "বাইকার্বোনেট (HCO3-)",
+                            "unit": "mmol/L",
+                            "ph": "২৪"
+                      },
+                      {
+                            "id": "ca",
+                            "label": "ক্যালসিয়াম (Calcium)",
+                            "unit": "mg/dL",
+                            "ph": "৯.০"
+                      },
+                      {
+                            "id": "alb2",
+                            "label": "অ্যালবুমিন (Albumin)",
+                            "unit": "g/dL",
+                            "ph": "৪.০"
+                      }
+                ]
+          }
+    },
     res: {
       tc: 'মোট কোলেস্টেরল',
       hdl: 'HDL',
@@ -164,8 +303,8 @@ const I18N = {
     }
   },
   en: {
-    pageTitle: 'Lipid Profile Calculator',
-    pageSubtitle: 'Lipid profile calculations',
+    pageTitle: 'Lab Test Calculator',
+    pageSubtitle: 'Calculations for various clinical tests',
     reset: 'Reset',
     disclaimer: '⚠️ This is a calculation aid only. Reference ranges may vary by lab and patient; consult a doctor for diagnosis and treatment.',
     sbTitle: '🧪 Lab Assistant',
@@ -173,24 +312,168 @@ const I18N = {
     sbSeason: 'Season 2019-2020',
     sbMenu: 'MAIN MENU',
     sbOther: 'OTHERS',
-    sbCalc: 'Lipid Profile Calculator',
+    sbCalc: 'Lab Test Calculator',
     sbMore: 'Learn more',
     sbAbout: 'About',
     aboutTitle: 'About',
     aboutAppNameLabel: 'App name:',
     aboutAppName: 'Lab Assistant',
     aboutVersionLabel: 'Version:',
-    aboutVersion: '1.5.0',
+    aboutVersion: '1.6.0',
     aboutDesignerLabel: 'Designer & Creator:',
     aboutDept: 'Radiology and Imaging',
     aboutSeason: 'Season 2019-2020',
     aboutOk: 'OK',
-    calcTitle: 'Lipid Profile Calculator',
-    fields: [
-      { id: 'tc',  label: 'Total Cholesterol (TC)', unit: 'mg/dL', ph: '209' },
-      { id: 'hdl', label: 'HDL',                   unit: 'mg/dL', ph: '50' },
-      { id: 'tg',  label: 'Triglyceride (TG)',      unit: 'mg/dL', ph: '97' }
-    ],
+    cats: {
+          "lipid": {
+                "title": "Lipid Profile",
+                "icon": "🧮",
+                "fields": [
+                      {
+                            "id": "tc",
+                            "label": "Total Cholesterol (TC)",
+                            "unit": "mg/dL",
+                            "ph": "209"
+                      },
+                      {
+                            "id": "hdl",
+                            "label": "HDL",
+                            "unit": "mg/dL",
+                            "ph": "50"
+                      },
+                      {
+                            "id": "tg",
+                            "label": "Triglyceride (TG)",
+                            "unit": "mg/dL",
+                            "ph": "97"
+                      }
+                ]
+          },
+          "lft": {
+                "title": "Liver Function (LFT)",
+                "icon": "🫀",
+                "fields": [
+                      {
+                            "id": "tp",
+                            "label": "Total Protein",
+                            "unit": "g/dL",
+                            "ph": "7.0"
+                      },
+                      {
+                            "id": "alb",
+                            "label": "Albumin",
+                            "unit": "g/dL",
+                            "ph": "4.2"
+                      },
+                      {
+                            "id": "tbili",
+                            "label": "Total Bilirubin",
+                            "unit": "mg/dL",
+                            "ph": "0.8"
+                      },
+                      {
+                            "id": "dbili",
+                            "label": "Direct Bilirubin",
+                            "unit": "mg/dL",
+                            "ph": "0.2"
+                      }
+                ]
+          },
+          "diabetes": {
+                "title": "Diabetes",
+                "icon": "🩸",
+                "fields": [
+                      {
+                            "id": "hba1c",
+                            "label": "HbA1c",
+                            "unit": "%",
+                            "ph": "6.5"
+                      },
+                      {
+                            "id": "fpg",
+                            "label": "Fasting Glucose",
+                            "unit": "mg/dL",
+                            "ph": "100"
+                      },
+                      {
+                            "id": "insulin",
+                            "label": "Fasting Insulin",
+                            "unit": "µIU/mL",
+                            "ph": "10"
+                      }
+                ]
+          },
+          "renal": {
+                "title": "Renal Function (eGFR)",
+                "icon": "🫘",
+                "fields": [
+                      {
+                            "id": "creat",
+                            "label": "Creatinine",
+                            "unit": "mg/dL",
+                            "ph": "1.0"
+                      },
+                      {
+                            "id": "age",
+                            "label": "Age",
+                            "unit": "years",
+                            "ph": "40"
+                      },
+                      {
+                            "id": "sex",
+                            "label": "Sex",
+                            "unit": "",
+                            "type": "select",
+                            "options": [
+                                  [
+                                        "male",
+                                        "Male"
+                                  ],
+                                  [
+                                        "female",
+                                        "Female"
+                                  ]
+                            ]
+                      }
+                ]
+          },
+          "other": {
+                "title": "Others",
+                "icon": "🧪",
+                "fields": [
+                      {
+                            "id": "na",
+                            "label": "Sodium (Na+)",
+                            "unit": "mmol/L",
+                            "ph": "140"
+                      },
+                      {
+                            "id": "cl",
+                            "label": "Chloride (Cl-)",
+                            "unit": "mmol/L",
+                            "ph": "102"
+                      },
+                      {
+                            "id": "hco3",
+                            "label": "Bicarbonate (HCO3-)",
+                            "unit": "mmol/L",
+                            "ph": "24"
+                      },
+                      {
+                            "id": "ca",
+                            "label": "Calcium",
+                            "unit": "mg/dL",
+                            "ph": "9.0"
+                      },
+                      {
+                            "id": "alb2",
+                            "label": "Albumin",
+                            "unit": "g/dL",
+                            "ph": "4.0"
+                      }
+                ]
+          }
+    },
     res: {
       tc: 'Total Cholesterol',
       hdl: 'HDL',
@@ -245,10 +528,9 @@ function applyStaticText() {
   document.getElementById('sbSeason').textContent = d.sbSeason;
   document.getElementById('sbMenuLabel').textContent = d.sbMenu;
   document.getElementById('sbOtherLabel').textContent = d.sbOther;
-  document.getElementById('sbCalcLabel').textContent = d.sbCalc;
+  renderMenus();
   document.getElementById('sbMoreLabel').textContent = d.sbMore;
   document.getElementById('sbAboutLabel').textContent = d.sbAbout;
-  document.getElementById('titleCalc').textContent = d.calcTitle;
 }
 
 // ===== About modal =====
@@ -319,6 +601,82 @@ function calcLipid() {
   return items.length ? { items, warns } : null;
 }
 
+
+// ===== Categories =====
+let category = 'lipid';
+const CAT_ORDER = ['lipid','lft','diabetes','renal','other'];
+function curCat() { return t().cats[category]; }
+function renderMenus() {
+  const d = t();
+  document.getElementById('catTabs').innerHTML = CAT_ORDER.map(k =>
+    `<button onclick="setCategory('${k}')" class="px-3 py-1.5 text-sm font-semibold rounded-lg transition-colors ${k===category?'bg-green-600 text-white':'bg-gray-100 text-gray-700 hover:bg-gray-200'}">${d.cats[k].icon} ${d.cats[k].title}</button>`).join('');
+  document.getElementById('sbMenu').innerHTML = CAT_ORDER.map(k =>
+    `<li><button onclick="setCategory('${k}');toggleSidebar()" class="w-full flex items-center gap-3 text-left px-3 py-3 rounded-lg font-medium transition-colors ${k===category?'bg-green-50 text-green-700':'hover:bg-gray-100 text-gray-700'}"><span class="text-lg">${d.cats[k].icon}</span> <span>${d.cats[k].title}</span></button></li>`).join('');
+  document.getElementById('titleCalc').textContent = curCat().title;
+}
+function setCategory(k) { category = k; renderMenus(); buildCalc(false); }
+
+function calcLFT() {
+  const bn = lang==='bn'; let items=[], warns=[];
+  const tp=getNum('tp'), alb=getNum('alb'), tb=getNum('tbili'), db=getNum('dbili');
+  if (ok(tp)&&ok(alb)) {
+    const glob=tp-alb;
+    if (glob<=0) warns.push(bn?'অ্যালবুমিন মোট প্রোটিনের চেয়ে বেশি হতে পারে না।':'Albumin cannot exceed total protein.');
+    else {
+      items.push({l:bn?'গ্লোবুলিন (Globulin)':'Globulin', v:glob.toFixed(2)+' g/dL', f:'Total Protein − Albumin', st:lvl(glob,[[2.0,bn?'কম':'Low',Y],[3.5,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'উচ্চ':'High',R]])});
+      const agr=alb/glob;
+      items.push({l:bn?'A/G রেশিও':'A/G Ratio', v:agr.toFixed(2), f:'Albumin ÷ Globulin', st:lvl(agr,[[1.0,bn?'কম':'Low',R],[2.5,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'উচ্চ':'High',Y]])});
+    }
+  }
+  if (ok(tb)&&ok(db)) {
+    const ind=tb-db;
+    if (ind<0) warns.push(bn?'ডাইরেক্ট বিলিরুবিন মোট বিলিরুবিনের চেয়ে বেশি হতে পারে না।':'Direct bilirubin cannot exceed total bilirubin.');
+    else items.push({l:bn?'ইনডাইরেক্ট বিলিরুবিন':'Indirect Bilirubin', v:ind.toFixed(2)+' mg/dL', f:'Total − Direct', st:lvl(ind,[[0.9,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'উচ্চ':'High',R]])});
+  }
+  return items.length?{items,warns}:null;
+}
+function calcDiabetes() {
+  const bn=lang==='bn'; let items=[], warns=[];
+  const a1c=getNum('hba1c'), fpg=getNum('fpg'), ins=getNum('insulin');
+  if (ok(a1c)) {
+    const eag=28.7*a1c-46.7;
+    items.push({l:bn?'আনুমানিক গড় গ্লুকোজ (eAG)':'Estimated Average Glucose (eAG)', v:eag.toFixed(0)+' mg/dL ('+(eag/18).toFixed(1)+' mmol/L)', f:'28.7 × HbA1c − 46.7', st:lvl(a1c,[[5.7,bn?'স্বাভাবিক':'Normal',G],[6.5,bn?'প্রিডায়াবেটিস':'Prediabetes',Y],[1e9,bn?'ডায়াবেটিস':'Diabetes',R]])});
+  }
+  if (ok(fpg)&&ok(ins)) {
+    const homa=fpg*ins/405;
+    items.push({l:'HOMA-IR', v:homa.toFixed(2), f:'(Fasting Glucose × Fasting Insulin) ÷ 405', st:lvl(homa,[[2.5,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'ইনসুলিন রেজিস্ট্যান্স সম্ভব':'Possible insulin resistance',Y]])});
+  }
+  return items.length?{items,warns}:null;
+}
+function calcRenal() {
+  const bn=lang==='bn'; let items=[], warns=[];
+  const scr=getNum('creat'), age=getNum('age');
+  const sexEl=document.getElementById('sex'); const female=sexEl&&sexEl.value==='female';
+  if (ok(scr)&&ok(age)&&scr>0&&age>0) {
+    const k=female?0.7:0.9, a=female?-0.241:-0.302;
+    let egfr=142*Math.pow(Math.min(scr/k,1),a)*Math.pow(Math.max(scr/k,1),-1.200)*Math.pow(0.9938,age);
+    if (female) egfr*=1.012;
+    const stage=egfr>=90?'G1':egfr>=60?'G2':egfr>=45?'G3a':egfr>=30?'G3b':egfr>=15?'G4':'G5';
+    items.push({l:'eGFR (CKD-EPI 2021)', v:egfr.toFixed(0)+' mL/min/1.73m²', f:(bn?'পর্যায়: ':'Stage: ')+stage, st:lvl(egfr,[[15,'G5',R],[30,'G4',R],[45,'G3b',O],[60,'G3a',Y],[90,'G2',G],[1e9,'G1',G]])});
+    if (age<18) warns.push(bn?'CKD-EPI 2021 প্রাপ্তবয়স্কদের জন্য; শিশুদের ক্ষেত্রে প্রযোজ্য নয়।':'CKD-EPI 2021 is for adults; not valid for children.');
+  }
+  return items.length?{items,warns}:null;
+}
+function calcOther() {
+  const bn=lang==='bn'; let items=[], warns=[];
+  const na=getNum('na'), cl=getNum('cl'), hco3=getNum('hco3'), ca=getNum('ca'), alb=getNum('alb2');
+  if (ok(na)&&ok(cl)&&ok(hco3)) {
+    const ag=na-(cl+hco3);
+    items.push({l:bn?'অ্যানায়ন গ্যাপ (Anion Gap)':'Anion Gap', v:ag.toFixed(1)+' mmol/L', f:'Na+ − (Cl- + HCO3-)', st:lvl(ag,[[8,bn?'কম':'Low',Y],[16,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'উচ্চ':'High',R]])});
+  }
+  if (ok(ca)&&ok(alb)) {
+    const corr=ca+0.8*(4.0-alb);
+    items.push({l:bn?'সংশোধিত ক্যালসিয়াম (Corrected Calcium)':'Corrected Calcium', v:corr.toFixed(2)+' mg/dL', f:'Calcium + 0.8 × (4.0 − Albumin)', st:lvl(corr,[[8.5,bn?'কম':'Low',R],[10.5,bn?'স্বাভাবিক':'Normal',G],[1e9,bn?'উচ্চ':'High',R]])});
+  }
+  return items.length?{items,warns}:null;
+}
+const CALCS={lipid:calcLipid,lft:calcLFT,diabetes:calcDiabetes,renal:calcRenal,other:calcOther};
+
 const boxCalc = document.getElementById('fieldsCalc');
 const outCalc = document.getElementById('resultCalc');
 
@@ -326,11 +684,15 @@ function buildCalc(preserveValues = false) {
   const d = t();
   const prev = {};
   if (preserveValues) {
-    d.fields.forEach(f => { const el = document.getElementById(f.id); if (el) prev[f.id] = el.value; });
+    curCat().fields.forEach(f => { const el = document.getElementById(f.id); if (el) prev[f.id] = el.value; });
   }
 
   boxCalc.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
-  boxCalc.innerHTML = d.fields.map(f => `
+  boxCalc.innerHTML = curCat().fields.map(f => f.type==='select' ? `
+    <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1">${f.label}</label>
+      <select id="${f.id}" class="w-full px-3 py-2 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-200">${f.options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
+    </div>` : `
     <div>
       <label class="block text-sm font-medium text-gray-600 mb-1">${f.label} <span class="text-xs text-green-600">(${f.unit})</span></label>
       <input type="text" inputmode="decimal" id="${f.id}" placeholder="${lang === 'bn' ? 'যেমন: ' : 'e.g. '}${f.ph}" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-200">
@@ -342,12 +704,12 @@ function buildCalc(preserveValues = false) {
     Object.keys(prev).forEach(id => { const el = document.getElementById(id); if (el) el.value = prev[id]; });
   }
 
-  boxCalc.querySelectorAll('input').forEach(i => i.addEventListener('input', renderCalc));
+  boxCalc.querySelectorAll('input,select').forEach(i => i.addEventListener('input', renderCalc)); boxCalc.querySelectorAll('select').forEach(i => i.addEventListener('change', renderCalc));
   renderCalc();
 }
 
 function renderCalc() {
-  const r = calcLipid();
+  const r = CALCS[category]();
   if (!r) { outCalc.classList.add('hidden'); outCalc.innerHTML = ''; return; }
   const badge = st => st ? `<span class="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full ${st[1]}">${st[0]}</span>` : '';
 
